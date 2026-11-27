@@ -1,0 +1,185 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        -64
+      ],
+      "id": "6b2a3de6-ab17-4fd6-99dd-0c591f152c06",
+      "name": "When chat message received",
+      "webhookId": "fa3eadfc-d200-4001-982c-a01960d5b95d"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        -64
+      ],
+      "id": "3832cdb3-8b0a-46b5-8fbb-4b026f5fa448",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-30b-a3b-instruct-2507",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        160,
+        176
+      ],
+      "id": "d621f4a0-a7b1-4a0d-8871-8d88e4a1f320",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "qBed5Zx9eXbtOzfV",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        288,
+        176
+      ],
+      "id": "bea547ab-8f06-441c-8011-1617f3cd360c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}",
+        "simple": false,
+        "filters": {
+          "receivedAfter": "={{ $now.minus(1,'day') }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        176
+      ],
+      "id": "f5141f18-306c-4f3f-af30-252fdcbb6dc6",
+      "name": "Get many messages in Gmail",
+      "webhookId": "e6472e2a-bef7-40ac-9514-a77e8c63e720",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CPTg5848l9N1h6nZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "sendTo": "amazingammu8525@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        112
+      ],
+      "id": "8237119e-e035-494b-9c0d-97fdd55cd65c",
+      "name": "Create a draft in Gmail",
+      "webhookId": "aab91737-02d5-41d9-9d30-3af2c7be94f6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CPTg5848l9N1h6nZ",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5a94a858-b769-45ba-add9-abdf7ccb56a4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "360385a6ddfadeccf4c96afba166e9b1f1dc5d41d78511723f20308bd0ce9528"
+  },
+  "nodeGroups": [],
+  "id": "1xcnNBIzQnDkke4h",
+  "tags": []
+}

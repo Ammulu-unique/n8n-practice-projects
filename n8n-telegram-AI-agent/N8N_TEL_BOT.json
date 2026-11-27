@@ -1,0 +1,186 @@
+{
+  "name": "N8N_TEL_BOT",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "dbcd07a4-384a-47e0-86d7-72c7f5fb9494",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "afb01a16-8ea0-490a-94a0-a8225dde2524",
+      "credentials": {
+        "telegramApi": {
+          "id": "whn3Q6H4uq9jQ8sD",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant responding to Telegram messages."
+        }
+      },
+      "id": "bf6bbb26-f9b7-4683-927e-feeed2723f0f",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "google/gemma-4-26b-a4b-it:free",
+        "options": {}
+      },
+      "id": "6fc747d7-4f47-4160-bcc4-d9c2aaac6d0d",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        232,
+        232
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "MMmIppGRjzwDhNP0",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "id": "406ac833-083e-4c12-a4a4-95be5ccbaea1",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        360,
+        232
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "bc674b1f-8d33-459a-ab94-625233577488",
+      "name": "Date & Time",
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        488,
+        232
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "id": "bda52db1-b82e-4bb0-84f8-ce26b34661c7",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        0
+      ],
+      "webhookId": "a037816d-2e97-4d40-a6a9-c950b38d5f8a",
+      "credentials": {
+        "telegramApi": {
+          "id": "whn3Q6H4uq9jQ8sD",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f1f36be2-43d6-4e7e-970d-b04f639ce205",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "942bc752d3f4caac8c3fe79b051d0c791f560e8d9bcfbb0872ecb9a48876f223"
+  },
+  "nodeGroups": [],
+  "id": "hoW2PdzwMioroACt",
+  "tags": []
+}
