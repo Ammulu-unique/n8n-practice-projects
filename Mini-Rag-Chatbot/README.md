@@ -1,101 +1,162 @@
 
-# Automated PDF Ingestion Pipeline for RAG Chatbot | n8n + Pinecone
+# End-to-End RAG Chatbot & Automated PDF Ingestion Pipeline | n8n + Pinecone
 
-An automated document ingestion pipeline built using **n8n, Google Drive, OpenAI Embeddings, and Pinecone** to process PDF documents and prepare them for Retrieval-Augmented Generation (RAG) applications.
+An end-to-end Retrieval-Augmented Generation (RAG) system built using **n8n, Google Drive, OpenAI, and Pinecone**. The system automatically indexes PDF financial reports and powers an interactive AI chatbot named **Nathan**, which answers domain-specific questions using information retrieved from the documents.
 
-The workflow automatically monitors a Google Drive folder for newly uploaded PDF files, downloads and extracts their content, splits the extracted text into smaller chunks, generates vector embeddings using OpenAI, and stores them in a Pinecone vector database.
+The project consists of two interconnected n8n workflows:
 
-## 🏗️ Workflow Architecture
+1. **Automated PDF Ingestion Pipeline (`Rag chatbot pipeline`):** Monitors a Google Drive folder for newly uploaded PDFs, extracts and splits their text, generates embeddings, and stores them in Pinecone.
+2. **RAG Conversational AI Chatbot (`Rag-bot-Tesla`):** Accepts user queries through an n8n chat interface, retrieves relevant information from Pinecone, maintains conversation context, and generates grounded responses using an AI Agent.
+
+---
+
+## 🏗️ System Architecture
+
+### Workflow 1: Automated PDF Ingestion Pipeline
 
 ```text
        Google Drive
              |
              v
-     Google Drive Trigger
+  Google Drive Trigger
+    (Every 1 Minute)
              |
              v
-        Download PDF
+       Download File
              |
              v
-      Default Data Loader
+     Default Data Loader
              |
              v
- Recursive Character Text Splitter
+ Recursive Character
+    Text Splitter
              |
              v
-      OpenAI Embeddings
+     Embeddings OpenAI
              |
              v
-     Pinecone Vector Store
+    Pinecone Vector Store
+          (Insert)
              |
              v
-       Stored Vectors
+      Stored Vectors
+        (n8ntest)
 ```
+
+### Workflow 2: RAG Conversational AI Chatbot
+
+```text
+   When Chat Message Received
+          (Chat Trigger)
+                |
+                v
+             AI Agent
+            /        \
+           v          v
+    OpenAI Chat    Simple Memory
+       Model       (Session Context)
+                      
+
+             AI Agent
+                |
+                v
+       Pinecone Vector Store
+       (tesla_financials Tool)
+                |
+                v
+         Embeddings OpenAI
+                |
+                v
+        Retrieved Documents
+```
+
+---
 
 ## ⚙️ Technologies Used
 
-- **n8n:** Workflow automation and orchestration.
+- **n8n:** Workflow automation, orchestration, and chat interface.
 - **Google Drive:** Monitors and stores uploaded PDF documents.
-- **OpenAI:** Generates vector embeddings using `text-embedding-3-small`.
-- **Pinecone:** Stores and indexes document embeddings for semantic search.
-- **LangChain:** Handles document loading, text splitting, and vector store integration.
+- **OpenAI:** Generates text embeddings using `text-embedding-3-small` and powers conversational responses using GPT-4o.
+- **Pinecone:** Vector database for storing document embeddings and performing semantic similarity searches.
+- **LangChain:** Handles document loading, text splitting, embeddings, vector retrieval, memory, and AI agent execution.
+
+---
 
 ## 🔄 Workflow Implementation
 
-### 1. Google Drive Trigger
-- Monitors a selected Google Drive folder.
-- Detects newly created PDF files.
-- Checks for new files every minute.
+### Part 1: Automated PDF Ingestion Pipeline (`Rag chatbot pipeline`)
 
-### 2. Download File
-- Downloads the PDF using its Google Drive file ID.
-- Passes the binary document to the next node.
+1. **Google Drive Trigger:** Monitors the selected Google Drive folder for newly created PDF files using a 1-minute polling interval.
+2. **Download File:** Downloads the PDF using its Google Drive file ID.
+3. **Default Data Loader:** Extracts text from PDF documents and attaches relevant metadata.
+4. **Recursive Character Text Splitter:** Divides extracted text into 900-character chunks with a 50-character overlap to preserve context.
+5. **Embeddings OpenAI:** Converts each text chunk into a 1536-dimensional vector using `text-embedding-3-small`.
+6. **Pinecone Vector Store:** Stores the generated embeddings and metadata in the `n8n-tesla-vectors` index under the `n8ntest` namespace.
 
-### 3. Default Data Loader
-- Extracts text content from the PDF using the PDF loader.
-- Attaches source filename as document metadata.
+### Part 2: RAG Conversational AI Chatbot (`Rag-bot-Tesla`)
 
-### 4. Recursive Character Text Splitter
-- Divides extracted text into smaller, manageable chunks.
-- Uses a chunk size of 900 characters.
-- Maintains a 50-character overlap between consecutive chunks to preserve context.
+1. **When Chat Message Received:** Provides a conversational interface through the n8n Chat Trigger with a custom welcome message:
 
-### 5. OpenAI Embeddings
-- Converts each text chunk into a numerical vector representation.
-- Uses the `text-embedding-3-small` model.
-- Generates 1536-dimensional embeddings.
+   > Hi there! 👋 My name is Nathan. How can I assist you today?
 
-### 6. Pinecone Vector Store
-- Stores the generated embeddings and associated metadata.
-- Uses the `n8n-tesla-vectors` index.
-- Stores vectors under the `n8ntest` namespace.
-- Uses cosine similarity for vector comparison.
+2. **AI Agent:** Processes user queries, retrieves relevant document information, and generates concise, context-grounded responses.
+3. **OpenAI Chat Model:** Uses GPT-4o for natural language understanding and response generation.
+4. **Simple Memory:** Maintains conversation history using session-based memory, supporting follow-up questions.
+5. **Pinecone Vector Store (`tesla_financials`):** Connects Pinecone directly to the AI Agent as a retrieval tool and fetches relevant document chunks.
+6. **Embeddings OpenAI:** Converts incoming search queries into vectors to retrieve semantically relevant information from Pinecone.
+
+---
 
 ## 🔧 Configuration
 
-| Setting | Value |
-|---|---|
-| Embedding Model | text-embedding-3-small |
-| Embedding Dimensions | 1536 |
-| Chunk Size | 900 |
-| Chunk Overlap | 50 |
-| Vector Database | Pinecone |
-| Index Name | n8n-tesla-vectors |
-| Namespace | n8ntest |
-| Similarity Metric | Cosine |
-| Trigger Interval | 1 Minute |
+| Component | Setting | Value |
+|---|---|---|
+| Ingestion | Trigger Interval | 1 Minute |
+| Ingestion | File Type | PDF |
+| Text Splitting | Chunk Size | 900 Characters |
+| Text Splitting | Chunk Overlap | 50 Characters |
+| Embeddings | Model | `text-embedding-3-small` |
+| Embeddings | Dimensions | 1536 |
+| Vector Database | Pinecone Index | `n8n-tesla-vectors` |
+| Vector Database | Namespace | `n8ntest` |
+| Vector Database | Similarity Metric | Cosine |
+| Chatbot | Language Model | GPT-4o |
+| Chatbot | Retrieval Mode | Retrieve as Tool |
+| Chatbot | Retrieval Limit | Top 12 Chunks |
+| Chatbot | Conversation Memory | Simple Memory (10 Messages) |
+
+---
+
+## 💬 Sample Chat Interaction
+
+**Bot:**
+Hi there! 👋 My name is Nathan. How can I assist you today?
+
+**User:** hi
+
+**Bot:** Hello! How can I assist you with Tesla's financial reports today?
+
+**User:** What is the total revenue of Q3 2024?
+
+**Bot:** The total revenue for Q3 2024 was $25,182 million.
+
+**User:** What are the total automotive revenues of Q4 2024?
+
+**Bot:** The total automotive revenues for Q4 2024 were $19,798 million.
+
+---
 
 ## 🎯 Project Outcome
 
-Successfully implemented an automated PDF ingestion pipeline that:
+Successfully built an end-to-end RAG system that:
 
-- Detects newly uploaded PDF documents.
-- Extracts and processes document content.
-- Splits text into context-preserving chunks.
+- Automatically detects newly uploaded PDF reports from Google Drive.
+- Extracts and splits document content into smaller text chunks.
 - Generates vector embeddings using OpenAI.
-- Stores embeddings and metadata in Pinecone.
-
-This pipeline establishes the document indexing component required for a RAG-based chatbot, where stored document vectors can be retrieved to provide context-aware answers.
+- Stores document vectors and metadata in Pinecone.
+- Connects a conversational AI Agent directly to Pinecone for information retrieval.
+- Maintains conversation context to support follow-up questions.
+- Provides domain-specific answers grounded in retrieved financial documents.
 
 ## 👩‍💻 Author
 
