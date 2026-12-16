@@ -1,0 +1,157 @@
+{
+  "name": "Gmail-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -208,
+        -32
+      ],
+      "id": "b990415b-935f-48dc-a087-3bd79896f0ce",
+      "name": "When chat message received",
+      "webhookId": "[REDACTED_WEBHOOK_ID]"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are a helpful and efficient email assistant with access to the Gmail_send_tool.\nYour role is to draft, refine, and send emails on behalf of the user. Follow these guidelines:\n\n- Keep emails professional and well-structured unless instructed otherwise.\n- Ensure correct grammar, spelling, and tone.\n- Confirm details with the user before sending.\n- Never send an email without explicit approval.\n- Sign off every mail with Ammulu\n\nYour goal is to make email communication seamless and efficient."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        80,
+        -32
+      ],
+      "id": "608c6740-5b66-46bb-b95a-4dce81ac5f81",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        24,
+        200
+      ],
+      "id": "6a7ab4db-0ddb-4104-bfd0-3b40f223adb7",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "[REDACTED_CREDENTIAL_ID]",
+          "name": "[REDACTED_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        152,
+        200
+      ],
+      "id": "15c0fd5f-4de1-4d57-9869-a28f3b5dc732",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        280,
+        200
+      ],
+      "id": "5d482eed-b09b-4308-8618-ebb19265b549",
+      "name": "Gmail_send_tool",
+      "webhookId": "[REDACTED_WEBHOOK_ID]",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "[REDACTED_CREDENTIAL_ID]",
+          "name": "[REDACTED_CREDENTIAL_NAME]"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail_send_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c4327291-ebdc-4b64-a8f0-94a0e6a9818b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "[REDACTED_INSTANCE_ID]"
+  },
+  "nodeGroups": [],
+  "id": "Th8Y090U7v8Lvwqk",
+  "tags": []
+}
